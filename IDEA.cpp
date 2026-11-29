@@ -1,11 +1,12 @@
 #include <string.h>
+#include <cstdint>
 
 typedef unsigned char boolean;      /* values are TRUE or FALSE */
 typedef unsigned char byte;         /* values are 0-255 */
 typedef byte *byteptr;               /* a pointer to a byte */
 typedef char *string;                /* pointer to ASCII character string */
-typedef unsigned short word16;      /* values are 0-65535 */
-typedef unsigned long word32;       /* values are 0-4294967295 */
+using word16 = std::uint16_t;      /* values are 0-65535 */
+using word32 = std::uint32_t;       /* values are 0-4294967295 */
 
 #ifndef TRUE
 #define FALSE 0
