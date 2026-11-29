@@ -40,9 +40,9 @@ typedef word16 uint16;
 #ifdef SMALL_CACHE
 
 static uint16
-mul(register uint16 a, register uint16 b)
+mul( uint16 a,  uint16 b)
 {
-    register word32 p;
+     word32 p;
 
     p = (word32)a * b;
 
@@ -104,7 +104,7 @@ ideaExpandKey(byte const *userkey, word16 *EK)
 
     for (i=0; j < IDEAKEYLEN; j++) {
         i++;
-        EK[i+7] = EK[i & 7] << 9 | EK[i+1 & 7] >> 7;
+        EK[i+7] = EK[i & 7] << 9 | EK[(i+1) & 7] >> 7;
         EK += i & 8;
         i &= 7;
     }
@@ -192,12 +192,12 @@ ideaInvertKey(word16 const *EK, word16 DK[IDEAKEYLEN])
 static void
 ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
 {
-    register uint16 x1, x2, x3, x4, s2, s3;
+     uint16 x1, x2, x3, x4, s2, s3;
     word16 *in, *out;
 
 #ifndef SMALL_CACHE
-    register uint16 t16; /* Temporaries needed by MUL macro */
-    register word32 t32;
+     uint16 t16; /* Temporaries needed by MUL macro */
+     word32 t32;
 #endif
 
     int r = IDEAROUNDS;
