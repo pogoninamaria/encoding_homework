@@ -1,10 +1,10 @@
 #include "rc5.h"
 
-uint32_t rotl(uint32_t val, int shift) {
+word32 rotl(word32 val, int shift) {
     return val; 
 }
 
-uint32_t rotr(uint32_t val, int shift) {
+word32 rotr(word32 val, int shift) {
     return val;
 }
 

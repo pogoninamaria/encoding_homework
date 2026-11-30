@@ -5,7 +5,7 @@
 
 class RC5 {
 private:
-    std::vector<uint32_t> S;
+    std::vector<word32> S;
     
 public:
     RC5();
