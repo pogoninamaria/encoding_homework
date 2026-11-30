@@ -1,4 +1,5 @@
 #include "rc5.h"
+#include <algorithm>
 
 word32 rotl(word32 val, int shift) {
     shift &= 31;
@@ -26,6 +27,18 @@ void RC5::KeyExpansion(const std::vector<Byte>& key) {
     S[0] = P32;
     for (int i = 1; i < T; i++) {
         S[i] = S[i - 1] + Q32; 
+    }
+
+    int i = 0, j = 0;
+    word32 A = 0, B = 0;
+    
+    int n = std::max(T, C); 
+    
+    for (int k = 0; k < 3 * n; k++) {
+        A = S[i] = rotl(S[i] + A + B, 3);
+        B = L[j] = rotl(L[j] + A + B, A + B);
+        i = (i + 1) % T;
+        j = (j + 1) % C;
     }
 }
 
