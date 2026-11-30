@@ -1,11 +1,15 @@
 #include "rc5.h"
 
 word32 rotl(word32 val, int shift) {
-    return val; 
+    shift &= 31;
+    if (shift == 0) return val;
+    return (val << shift) | (val >> (32 - shift));
 }
 
 word32 rotr(word32 val, int shift) {
-    return val;
+    shift &= 31;
+    if (shift == 0) return val;
+    return (val >> shift) | (val << (32 - shift));
 }
 
 RC5::RC5() {
