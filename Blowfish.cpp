@@ -1,4 +1,5 @@
 #include "Blowfish.h"
+#include <stdexcept>
 
 static const std::array<uint32_t, 18> P_init = { {
     0x243F6A88, 0x85A308D3, 0x13198A2E, 0x03707344,
@@ -351,4 +352,76 @@ void Blowfish::decrypt_block(uint32_t& L, uint32_t& R) {
 
     L = Xr;
     R = Xl;
+}
+
+std::vector<Byte> Blowfish::encrypt(const std::vector<Byte>& data) {
+    if (data.size() % BLOCK_SIZE != 0) {
+        throw std::invalid_argument("Blowfish: размер данных должен быть кратен 8 байтам");
+    }
+
+    std::vector<Byte> result = data;
+    for (size_t i = 0; i < result.size(); i += BLOCK_SIZE) {
+        uint32_t L = (result[i] << 24) |
+            (result[i + 1] << 16) |
+            (result[i + 2] << 8) |
+            result[i + 3];
+        uint32_t R = (result[i + 4] << 24) |
+            (result[i + 5] << 16) |
+            (result[i + 6] << 8) |
+            result[i + 7];
+
+        encrypt_block(L, R);
+
+        result[i] = (L >> 24) & 0xFF;
+        result[i + 1] = (L >> 16) & 0xFF;
+        result[i + 2] = (L >> 8) & 0xFF;
+        result[i + 3] = L & 0xFF;
+
+        result[i + 4] = (R >> 24) & 0xFF;
+        result[i + 5] = (R >> 16) & 0xFF;
+        result[i + 6] = (R >> 8) & 0xFF;
+        result[i + 7] = R & 0xFF;
+    }
+    return result;
+}
+
+std::vector<Byte> Blowfish::decrypt(const std::vector<Byte>& data) {
+    if (data.size() % BLOCK_SIZE != 0) {
+        throw std::invalid_argument("Blowfish: размер данных должен быть кратен 8 байтам");
+    }
+
+    std::vector<Byte> result = data;
+    for (size_t i = 0; i < result.size(); i += BLOCK_SIZE) {
+        uint32_t L = (result[i] << 24) |
+            (result[i + 1] << 16) |
+            (result[i + 2] << 8) |
+            result[i + 3];
+        uint32_t R = (result[i + 4] << 24) |
+            (result[i + 5] << 16) |
+            (result[i + 6] << 8) |
+            result[i + 7];
+
+        decrypt_block(L, R);
+
+        result[i] = (L >> 24) & 0xFF;
+        result[i + 1] = (L >> 16) & 0xFF;
+        result[i + 2] = (L >> 8) & 0xFF;
+        result[i + 3] = L & 0xFF;
+
+        result[i + 4] = (R >> 24) & 0xFF;
+        result[i + 5] = (R >> 16) & 0xFF;
+        result[i + 6] = (R >> 8) & 0xFF;
+        result[i + 7] = R & 0xFF;
+    }
+    return result;
+}
+
+std::vector<Byte> blowfish_encrypt(std::vector<Byte> data) {
+    static Blowfish bf;
+    return bf.encrypt(data);
+}
+
+std::vector<Byte> blowfish_decrypt(std::vector<Byte> data) {
+    static Blowfish bf;
+    return bf.decrypt(data);
 }
