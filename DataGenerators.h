@@ -11,3 +11,7 @@
 //std::vector<Byte> GenerateNormalDataBlowfish(int size);
 //std::vector<Byte> GenerateWorstDataBlowfish(int size);
 
+// IDEA: нулевые данные, кандидат на лучший случай.
+std::vector<Byte> GenerateBestDataIDEA(int size);
+std::vector<Byte> GenerateNormalDataIDEA(int size);
+std::vector<Byte> GenerateWorstDataIDEA(int size);

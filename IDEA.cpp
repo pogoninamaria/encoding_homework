@@ -1,6 +1,9 @@
-#include <string.h>
+#include "DataGenerators.h"
 #include "Participants.h"
+#include <string.h>
 #include <stdexcept>
+#include <random>
+#include <string>
 
 typedef unsigned char boolean;      /* values are TRUE or FALSE */
 typedef unsigned char byte;         /* values are 0-255 */
@@ -337,6 +340,60 @@ std::vector<Byte> idea_decrypt(std::vector<Byte> data)
             data.data() + offset,
             context.dk
         );
+    }
+
+    return data;
+}
+
+//Все нули
+std::vector<Byte> GenerateBestDataIDEA(int size)
+{
+    if (size < 0 || size % BLOCK_SIZE != 0) {
+        throw std::invalid_argument(
+            "Data size must be nonnegative and divisible by 8"
+        );
+    }
+
+    return std::vector<Byte>(size, 0);
+}
+
+// Повторяющийся текст
+std::vector<Byte> GenerateNormalDataIDEA(int size)
+{
+    if (size <= 0 || size % BLOCK_SIZE != 0) {
+        throw std::invalid_argument(
+            "Size must be positive and divisible by 8"
+        );
+    }
+
+    const std::string text =
+        "This is a sample text for testing IDEA encryption. ";
+
+    std::vector<Byte> data(size);
+
+    for (std::size_t i = 0; i < data.size(); ++i) {
+        data[i] = static_cast<Byte>(text[i % text.size()]);
+    }
+
+    return data;
+}
+
+//Псевдослучайные данные
+std::vector<Byte> GenerateWorstDataIDEA(int size)
+{
+    if (size <= 0 || size % BLOCK_SIZE != 0) {
+        throw std::invalid_argument(
+            "Size must be positive and divisible by 8"
+        );
+    }
+
+    std::mt19937 generator(42);
+    std::uniform_int_distribution<int> distribution(0, 255);
+
+    std::vector<Byte> data(size);
+
+    for (auto& value : data) {
+        value = static_cast<Byte>(distribution(generator));
     }
 
     return data;
