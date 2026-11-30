@@ -319,3 +319,21 @@ void Blowfish::encrypt_block(uint32_t& L, uint32_t& R) {
     L = Xr;
     R = Xl;
 }
+
+void Blowfish::decrypt_block(uint32_t& L, uint32_t& R) {
+    uint32_t Xl = L;
+    uint32_t Xr = R;
+
+    for (int i = 16; i > 0; i -= 2) {
+        Xl ^= P[i + 1];
+        Xr ^= F(Xl);
+        Xr ^= P[i];
+        Xl ^= F(Xr);
+    }
+
+    Xl ^= P[1];
+    Xr ^= P[0];
+
+    L = Xr;
+    R = Xl;
+}
