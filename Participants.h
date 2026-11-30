@@ -1,9 +1,10 @@
 #pragma once
 #include <vector>
+#include <cstdint>
 
 typedef unsigned char  Byte;
-typedef unsigned short word16;
-typedef unsigned int   word32;
+using word16 = std::uint16_t;
+using word32 = std::uint32_t;
 
 const int BLOCK_SIZE = 8;
 
@@ -19,3 +20,5 @@ using Participant = std::vector<T>(*)(std::vector<T>);
 //std::vector<Byte> blowfish_encrypt(std::vector<Byte> data);
 //std::vector<Byte> blowfish_decrypt(std::vector<Byte> data);
 
+std::vector<Byte> idea_encrypt(std::vector<Byte> data);
+std::vector<Byte> idea_decrypt(std::vector<Byte> data);

@@ -1,12 +1,12 @@
 #include <string.h>
-#include <cstdint>
+#include "Participants.h"
+#include <stdexcept>
 
 typedef unsigned char boolean;      /* values are TRUE or FALSE */
 typedef unsigned char byte;         /* values are 0-255 */
 typedef byte *byteptr;               /* a pointer to a byte */
 typedef char *string;                /* pointer to ASCII character string */
-using word16 = std::uint16_t;      /* values are 0-65535 */
-using word32 = std::uint32_t;       /* values are 0-4294967295 */
+
 
 #ifndef TRUE
 #define FALSE 0
@@ -292,3 +292,52 @@ void idea_dec(idea_ctx *c, unsigned char *data, int blocks)
 #define BLOCKS (64*KBYTES)
 #endif
 
+std::vector<Byte> idea_encrypt(std::vector<Byte> data)
+{
+    if (data.size() % BLOCK_SIZE != 0) {
+        throw std::invalid_argument("IDEA requires a data size divisible by 8");
+    }
+
+    byte key[IDEAKEYSIZE];
+    for (int i = 0; i < IDEAKEYSIZE; ++i) {
+        key[i] = KEY[i];
+    }
+
+    idea_ctx context;
+    idea_key(&context, key);
+
+    for (std::size_t offset = 0; offset < data.size(); offset += BLOCK_SIZE) {
+        ideaCipher(
+            data.data() + offset,
+            data.data() + offset,
+            context.ek
+        );
+    }
+
+    return data;
+}
+
+std::vector<Byte> idea_decrypt(std::vector<Byte> data)
+{
+    if (data.size() % BLOCK_SIZE != 0) {
+        throw std::invalid_argument("IDEA requires a data size divisible by 8");
+    }
+
+    byte key[IDEAKEYSIZE];
+    for (int i = 0; i < IDEAKEYSIZE; ++i) {
+        key[i] = KEY[i];
+    }
+
+    idea_ctx context;
+    idea_key(&context, key);
+
+    for (std::size_t offset = 0; offset < data.size(); offset += BLOCK_SIZE) {
+        ideaCipher(
+            data.data() + offset,
+            data.data() + offset,
+            context.dk
+        );
+    }
+
+    return data;
+}
