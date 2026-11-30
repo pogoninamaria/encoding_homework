@@ -190,11 +190,19 @@ ideaInvertKey(word16 const *EK, word16 DK[IDEAKEYLEN])
 #endif
 #endif
 
+static word16 read16(const byte* data)
+{
+    return static_cast<word16>(
+        (static_cast<std::uint32_t>(data[0]) << 8) |
+        data[1]
+    );
+} //собирает одно 16-битное число из двух байтов
+
 static void
 ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
 {
      uint16 x1, x2, x3, x4, s2, s3;
-    word16 *in, *out;
+    word16 *out;
 
 #ifndef SMALL_CACHE
      uint16 t16; /* Temporaries needed by MUL macro */
@@ -203,19 +211,10 @@ ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
 
     int r = IDEAROUNDS;
 
-    in = (word16 *)inbuf;
-
-    x1 = *in++;
-    x2 = *in++;
-    x3 = *in++;
-    x4 = *in;
-
-#ifndef HIGHFIRST
-    x1 = (x1 >> 8) | (x1 << 8);
-    x2 = (x2 >> 8) | (x2 << 8);
-    x3 = (x3 >> 8) | (x3 << 8);
-    x4 = (x4 >> 8) | (x4 << 8);
-#endif
+    x1 = read16(inbuf);
+    x2 = read16(inbuf + 2);
+    x3 = read16(inbuf + 4);
+    x4 = read16(inbuf + 6);
 
     do {
         MUL(x1, *key++);
