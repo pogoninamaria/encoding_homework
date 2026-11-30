@@ -292,3 +292,13 @@ void Blowfish::initialize() {
     }
 
 }
+
+uint32_t Blowfish::F(uint32_t x) const {
+    uint32_t a = (x >> 24) & 0xFF;
+    uint32_t b = (x >> 16) & 0xFF;
+    uint32_t c = (x >> 8) & 0xFF;
+    uint32_t d = x & 0xFF;
+
+    return ((S[0][a] + S[1][b]) ^ S[2][c]) + S[3][d];
+}
+
