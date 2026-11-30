@@ -302,3 +302,20 @@ uint32_t Blowfish::F(uint32_t x) const {
     return ((S[0][a] + S[1][b]) ^ S[2][c]) + S[3][d];
 }
 
+void Blowfish::encrypt_block(uint32_t& L, uint32_t& R) {
+    uint32_t Xl = L;
+    uint32_t Xr = R;
+
+    for (int i = 0; i < 16; i += 2) {
+        Xl ^= P[i];
+        Xr ^= F(Xl);
+        Xr ^= P[i + 1];
+        Xl ^= F(Xr);
+    }
+
+    Xl ^= P[16];
+    Xr ^= P[17];
+
+    L = Xr;
+    R = Xl;
+}
