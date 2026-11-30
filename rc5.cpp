@@ -13,10 +13,20 @@ word32 rotr(word32 val, int shift) {
 }
 
 RC5::RC5() {
-    S.resize(26, 0); 
+    S.resize(T, 0); 
 }
 
 void RC5::KeyExpansion(const std::vector<Byte>& key) {
+    std::vector<word32> L(C, 0);
+
+    for (size_t i = 0; i < key.size(); i++) {
+        L[i / 4] |= (static_cast<word32>(key[i]) << (8 * (i % 4)));
+    }
+
+    S[0] = P32;
+    for (int i = 1; i < T; i++) {
+        S[i] = S[i - 1] + Q32; 
+    }
 }
 
 std::vector<Byte> RC5::Encrypt(const std::vector<Byte>& plaintext) {
