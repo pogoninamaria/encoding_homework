@@ -266,3 +266,29 @@ static const std::array<std::array<uint32_t, 256>, 4> S_init = { {
         0x90D4F869, 0xA65CDEA0, 0x3F09252D, 0xC208E69F,
         0xB74E6132, 0xCE77E25B, 0x578FDFE3, 0x3AC372E6  }
 } };
+
+Blowfish::Blowfish() {
+    initialize();
+}
+
+void Blowfish::initialize() {
+    P = P_init;
+
+    const uint32_t* src = S_init.data();
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 256; ++j) {
+            S[i][j] = *src++;
+        }
+    }
+
+    int key_idx = 0;
+    for (int i = 0; i < 18; ++i) {
+        uint32_t data = 0;
+        for (int j = 0; j < 4; ++j) {
+            data = (data << 8) | KEY[key_idx];
+            key_idx = (key_idx + 1) % KEY_LEN;
+        }
+        P[i] ^= data;
+    }
+
+}
