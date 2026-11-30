@@ -198,11 +198,16 @@ static word16 read16(const byte* data)
     );
 } //собирает одно 16-битное число из двух байтов
 
+static void write16(byte* data, word16 value)
+{
+    data[0] = static_cast<byte>(value >> 8);
+    data[1] = static_cast<byte>(value & 0xFF);
+} //разбирает 16-битное число на два байта
+
 static void
 ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
 {
      uint16 x1, x2, x3, x4, s2, s3;
-    word16 *out;
 
 #ifndef SMALL_CACHE
      uint16 t16; /* Temporaries needed by MUL macro */
@@ -244,19 +249,10 @@ ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
     x2 += *key++;
     MUL(x4, *key);
 
-    out = (word16 *)outbuf;
-
-#ifdef HIGHFIRST
-    *out++ = x1;
-    *out++ = x3;
-    *out++ = x2;
-    *out = x4;
-#else /* !HIGHFIRST */
-    *out++ = (x1 >> 8) | (x1 << 8);
-    *out++ = (x3 >> 8) | (x3 << 8);
-    *out++ = (x2 >> 8) | (x2 << 8);
-    *out = (x4 >> 8) | (x4 << 8);
-#endif
+    write16(outbuf, x1);
+    write16(outbuf + 2, x3);
+    write16(outbuf + 4, x2);
+    write16(outbuf + 6, x4);
 } /* ideaCipher */
 
 void idea_key(idea_ctx *c, unsigned char *key)
