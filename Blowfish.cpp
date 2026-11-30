@@ -291,6 +291,21 @@ void Blowfish::initialize() {
         P[i] ^= data;
     }
 
+    uint32_t L = 0, R = 0;
+
+    for (int i = 0; i < 18; i += 2) {
+        encrypt_block(L, R);
+        P[i] = L;
+        P[i + 1] = R;
+    }
+
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 256; j += 2) {
+            encrypt_block(L, R);
+            S[i][j] = L;
+            S[i][j + 1] = R;
+        }
+    }
 }
 
 uint32_t Blowfish::F(uint32_t x) const {
