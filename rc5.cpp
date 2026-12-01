@@ -108,11 +108,29 @@ static RC5& get_rc5_instance() {
 
 std::vector<Byte> rc5_encrypt(std::vector<Byte> data) {
     RC5& rc5 = get_rc5_instance();
-    return rc5.Encrypt(data); 
+    std::vector<Byte> result;
+
+    for (size_t i = 0; i < data.size(); i += BLOCK_SIZE) {
+        if (i + BLOCK_SIZE <= data.size()) {
+            std::vector<Byte> block(data.begin() + i, data.begin() + i + BLOCK_SIZE);
+            std::vector<Byte> encrypted_block = rc5.Encrypt(block);
+            result.insert(result.end(), encrypted_block.begin(), encrypted_block.end());
+        }
+    }
+    return result;
 }
 
 std::vector<Byte> rc5_decrypt(std::vector<Byte> data) {
     RC5& rc5 = get_rc5_instance();
-    return rc5.Decrypt(data); 
+    std::vector<Byte> result;
+
+    for (size_t i = 0; i < data.size(); i += BLOCK_SIZE) {
+        if (i + BLOCK_SIZE <= data.size()) {
+            std::vector<Byte> block(data.begin() + i, data.begin() + i + BLOCK_SIZE);
+            std::vector<Byte> decrypted_block = rc5.Decrypt(block);
+            result.insert(result.end(), decrypted_block.begin(), decrypted_block.end());
+        }
+    }
+    return result;
 }
 
