@@ -43,7 +43,29 @@ void RC5::KeyExpansion(const std::vector<Byte>& key) {
 }
 
 std::vector<Byte> RC5::Encrypt(const std::vector<Byte>& plaintext) {
-    return plaintext;
+    word32 A = 0;
+    word32 B = 0;
+    
+    for (int i = 0; i < 4; i++) {
+        A |= (static_cast<word32>(plaintext[i]) << (8 * i));
+        B |= (static_cast<word32>(plaintext[i + 4]) << (8 * i));
+    }
+
+    A += S[0];
+    B += S[1];
+
+    for (int i = 1; i <= R; i++) {
+        A = rotl(A ^ B, B) + S[2 * i];
+        B = rotl(B ^ A, A) + S[2 * i + 1];
+    }
+
+    std::vector<Byte> ciphertext(8);
+    for (int i = 0; i < 4; i++) {
+        ciphertext[i] = (A >> (8 * i)) & 0xFF;
+        ciphertext[i + 4] = (B >> (8 * i)) & 0xFF;
+    }
+
+    return ciphertext;
 }
 
 std::vector<Byte> RC5::Decrypt(const std::vector<Byte>& ciphertext) {
