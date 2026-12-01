@@ -69,7 +69,29 @@ std::vector<Byte> RC5::Encrypt(const std::vector<Byte>& plaintext) {
 }
 
 std::vector<Byte> RC5::Decrypt(const std::vector<Byte>& ciphertext) {
-    return ciphertext;
+    word32 A = 0;
+    word32 B = 0;
+    
+    for (int i = 0; i < 4; i++) {
+        A |= (static_cast<word32>(ciphertext[i]) << (8 * i));
+        B |= (static_cast<word32>(ciphertext[i + 4]) << (8 * i));
+    }
+
+    for (int i = R; i >= 1; i--) {
+        B = rotr(B - S[2 * i + 1], A) ^ A;
+        A = rotr(A - S[2 * i], B) ^ B;
+    }
+
+    B -= S[1];
+    A -= S[0];
+
+    std::vector<Byte> plaintext(8);
+    for (int i = 0; i < 4; i++) {
+        plaintext[i] = (A >> (8 * i)) & 0xFF;
+        plaintext[i + 4] = (B >> (8 * i)) & 0xFF;
+    }
+
+    return plaintext;
 }
 
 static RC5& get_rc5_instance() {
