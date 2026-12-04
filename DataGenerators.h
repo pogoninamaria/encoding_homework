@@ -11,3 +11,7 @@
 //std::vector<Byte> GenerateNormalDataBlowfish(int size);
 //std::vector<Byte> GenerateWorstDataBlowfish(int size);
 
+//--------------------Blowfish (Nikulshina)---------------------------
+std::vector<Byte> GenerateBestDataBlowfish(int size);
+std::vector<Byte> GenerateNormalDataBlowfish(int size);
+std::vector<Byte> GenerateWorstDataBlowfish(int size);

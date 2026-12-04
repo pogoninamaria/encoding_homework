@@ -7,6 +7,7 @@
 #include <fstream>
 #include "DataSetRegister.h"
 #include "Participants.h"
+#include "Blowfish.h"
 #include <regex>
 
 using namespace std;
@@ -89,6 +90,8 @@ int main()
             //team = "";
             //RUN(Название метода);
 
+            team = "Nikulshina";
+            RUN(blowfish);
             byteDataSets.pop();
         }
     }

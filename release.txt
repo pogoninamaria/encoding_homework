@@ -1,0 +1,12 @@
+"Test 1: "	16	Nikulshina	blowfish	encrypt	110
+"Test 1: "	16	Nikulshina	blowfish	decrypt	208
+"Test 2: "	16	Nikulshina	blowfish	encrypt	2
+"Test 2: "	16	Nikulshina	blowfish	decrypt	1
+"Test 3: "	32	Nikulshina	blowfish	encrypt	1
+"Test 3: "	32	Nikulshina	blowfish	decrypt	1
+"Blowfish best (zeros, 1 KB)"	1024	Nikulshina	blowfish	encrypt	52
+"Blowfish best (zeros, 1 KB)"	1024	Nikulshina	blowfish	decrypt	32
+"Blowfish normal (text, 1 MB)"	1048576	Nikulshina	blowfish	encrypt	29227
+"Blowfish normal (text, 1 MB)"	1048576	Nikulshina	blowfish	decrypt	30376
+"Blowfish worst (random, 8 MB)"	8388608	Nikulshina	blowfish	encrypt	254327
+"Blowfish worst (random, 8 MB)"	8388608	Nikulshina	blowfish	decrypt	252477

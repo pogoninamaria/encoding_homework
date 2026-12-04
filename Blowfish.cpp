@@ -1,5 +1,7 @@
 #include "Blowfish.h"
 #include <stdexcept>
+#include <string>
+#include <random>
 
 static const std::array<uint32_t, 18> P_init = { {
     0x243F6A88, 0x85A308D3, 0x13198A2E, 0x03707344,
@@ -275,12 +277,7 @@ Blowfish::Blowfish() {
 void Blowfish::initialize() {
     P = P_init;
 
-    const uint32_t* src = S_init.data();
-    for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 256; ++j) {
-            S[i][j] = *src++;
-        }
-    }
+    S = S_init;
 
     int key_idx = 0;
     for (int i = 0; i < 18; ++i) {
@@ -361,14 +358,14 @@ std::vector<Byte> Blowfish::encrypt(const std::vector<Byte>& data) {
 
     std::vector<Byte> result = data;
     for (size_t i = 0; i < result.size(); i += BLOCK_SIZE) {
-        uint32_t L = (result[i] << 24) |
-            (result[i + 1] << 16) |
-            (result[i + 2] << 8) |
-            result[i + 3];
-        uint32_t R = (result[i + 4] << 24) |
-            (result[i + 5] << 16) |
-            (result[i + 6] << 8) |
-            result[i + 7];
+        uint32_t L = (static_cast<uint32_t>(result[i]) << 24) |
+            (static_cast<uint32_t>(result[i + 1]) << 16) |
+            (static_cast<uint32_t>(result[i + 2]) << 8) |
+            static_cast<uint32_t>(result[i + 3]);
+        uint32_t R = (static_cast<uint32_t>(result[i + 4]) << 24) |
+            (static_cast<uint32_t>(result[i + 5]) << 16) |
+            (static_cast<uint32_t>(result[i + 6]) << 8) |
+            static_cast<uint32_t>(result[i + 7]);
 
         encrypt_block(L, R);
 
@@ -392,14 +389,14 @@ std::vector<Byte> Blowfish::decrypt(const std::vector<Byte>& data) {
 
     std::vector<Byte> result = data;
     for (size_t i = 0; i < result.size(); i += BLOCK_SIZE) {
-        uint32_t L = (result[i] << 24) |
-            (result[i + 1] << 16) |
-            (result[i + 2] << 8) |
-            result[i + 3];
-        uint32_t R = (result[i + 4] << 24) |
-            (result[i + 5] << 16) |
-            (result[i + 6] << 8) |
-            result[i + 7];
+        uint32_t L = (static_cast<uint32_t>(result[i]) << 24) |
+                     (static_cast<uint32_t>(result[i + 1]) << 16) |
+                     (static_cast<uint32_t>(result[i + 2]) << 8) |
+                     static_cast<uint32_t>(result[i + 3]);
+        uint32_t R = (static_cast<uint32_t>(result[i + 4]) << 24) |
+                     (static_cast<uint32_t>(result[i + 5]) << 16) |
+                     (static_cast<uint32_t>(result[i + 6]) << 8) |
+                     static_cast<uint32_t>(result[i + 7]);
 
         decrypt_block(L, R);
 
@@ -424,4 +421,27 @@ std::vector<Byte> blowfish_encrypt(std::vector<Byte> data) {
 std::vector<Byte> blowfish_decrypt(std::vector<Byte> data) {
     static Blowfish bf;
     return bf.decrypt(data);
+}
+
+std::vector<Byte> GenerateBestDataBlowfish(int size) {
+    return std::vector<Byte>(size, 0x00);
+}
+
+std::vector<Byte> GenerateNormalDataBlowfish(int size) {
+    std::string text = "Hello World!";
+    std::vector<Byte> data(size);
+    for (int i = 0; i < size; ++i) {
+        data[i] = static_cast<Byte>(text[i % text.size()]);
+    }
+    return data;
+}
+
+std::vector<Byte> GenerateWorstDataBlowfish(int size) {
+    static std::mt19937 generator(123);
+    std::uniform_int_distribution<int> distribution(0, 255);
+    std::vector<Byte> data(size);
+    for (auto& value : data) {
+        value = static_cast<Byte>(distribution(generator));
+    }
+    return data;
 }
