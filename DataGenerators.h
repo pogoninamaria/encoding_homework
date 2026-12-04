@@ -12,7 +12,7 @@
 //std::vector<Byte> GenerateWorstDataBlowfish(int size);
 
 // IDEA: best — текст (64 KiB), normal — псевдослучайные (1 MiB), worst — нули (4 MiB).
-// Категории различаются прежде всего объёмом данных.
+// Категории различаются объёмом данных.
 std::vector<Byte> GenerateBestDataIDEA(int size);
 std::vector<Byte> GenerateNormalDataIDEA(int size);
 std::vector<Byte> GenerateWorstDataIDEA(int size);
