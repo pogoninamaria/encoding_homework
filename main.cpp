@@ -87,7 +87,7 @@ int main()
             dataset = ds.description;
             auto& data = ds.data;
             //team = "";
-            //RUN(Название метода);
+            RUN(idea);
 
             byteDataSets.pop();
         }
