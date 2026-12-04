@@ -5,7 +5,7 @@
 #include <random>
 #include <string>
 
-typedef unsigned char byte;         /* values are 0-255 */
+typedef unsigned char byte;         // Значения от 0 до 255
 
 #define IDEAKEYSIZE 16
 
@@ -26,9 +26,9 @@ mulInv(uint16 x)
     uint16 q, y;
 
     if (x <= 1)
-        return x; /* 0 and 1 are self-inverse */
+        return x; // 0 и 1 обратны сами себе
 
-    t1 = 0x10001L / x; /* Since x >= 2, this fits into 16 bits */
+    t1 = 0x10001L / x; // При x >= 2 результат помещается в 16 бит
     y = 0x10001L % x;
 
     if (y == 1)
@@ -50,7 +50,7 @@ mulInv(uint16 x)
     } while (y != 1);
 
     return low16(1-t1);
-} /* mulInv */
+}
 
 static void
 ideaExpandKey(byte const *userkey, word16 *EK)
@@ -68,7 +68,7 @@ ideaExpandKey(byte const *userkey, word16 *EK)
         EK += i & 8;
         i &= 7;
     }
-} /* ideaExpandKey */
+}
 
 static void
 ideaInvertKey(word16 const *EK, word16 DK[IDEAKEYLEN])
@@ -112,12 +112,12 @@ ideaInvertKey(word16 const *EK, word16 DK[IDEAKEYLEN])
     *--p = t2;
     *--p = t1;
 
-    /* Copy and destroy temp copy */
+    // Копируем подключи и обнуляем временный массив
     memcpy(DK, temp, sizeof(temp));
 
     for (i=0; i<IDEAKEYLEN; i++)
         temp[i]=0;
-} /* ideaInvertKey */
+}
 
 #define MUL(x,y) \
     ((t16 = (y)) ? \
@@ -137,13 +137,13 @@ static word16 read16(const byte* data)
         (static_cast<std::uint32_t>(data[0]) << 8) |
         data[1]
     );
-} //собирает одно 16-битное число из двух байтов
+} // Собираем 16-битное число из двух байтов
 
 static void write16(byte* data, word16 value)
 {
     data[0] = static_cast<byte>(value >> 8);
     data[1] = static_cast<byte>(value & 0xFF);
-} //разбирает 16-битное число на два байта
+} // Разбиваем 16-битное число на два байта
 
 static void
 ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
@@ -151,7 +151,7 @@ ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
      uint16 x1, x2, x3, x4, s2, s3;
 
 
-     uint16 t16; /* Temporaries needed by MUL macro */
+     uint16 t16; // Временные значения для MUL
      word32 t32;
 
     int r = IDEAROUNDS;
@@ -193,7 +193,7 @@ ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
     write16(outbuf + 2, x3);
     write16(outbuf + 4, x2);
     write16(outbuf + 6, x4);
-} /* ideaCipher */
+}
 
 void idea_key(idea_ctx *c, unsigned char *key)
 {
@@ -251,7 +251,7 @@ std::vector<Byte> idea_decrypt(std::vector<Byte> data)
     return data;
 }
 
-//Все нули
+// Нулевые байты
 std::vector<Byte> GenerateWorstDataIDEA(int size)
 {
     if (size < 0 || size % BLOCK_SIZE != 0) {
@@ -263,7 +263,7 @@ std::vector<Byte> GenerateWorstDataIDEA(int size)
     return std::vector<Byte>(size, 0);
 }
 
-// Повторяющийся текст
+// Повторяем текст до нужного размера
 std::vector<Byte> GenerateBestDataIDEA(int size)
 {
     if (size <= 0 || size % BLOCK_SIZE != 0) {
@@ -284,7 +284,7 @@ std::vector<Byte> GenerateBestDataIDEA(int size)
     return data;
 }
 
-//Псевдослучайные данные
+// Псевдослучайные байты
 std::vector<Byte> GenerateNormalDataIDEA(int size)
 {
     if (size <= 0 || size % BLOCK_SIZE != 0) {
