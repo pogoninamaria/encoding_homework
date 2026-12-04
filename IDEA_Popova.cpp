@@ -1,6 +1,6 @@
 #include "DataGenerators.h"
 #include "Participants.h"
-#include <string.h>
+#include <cstring>
 #include <stdexcept>
 #include <random>
 #include <string>
@@ -113,7 +113,7 @@ static void ideaInvertKey(word16 const* EK, word16 DK[IDEAKEYLEN])
     *--p = t1;
 
     // Копируем подключи и обнуляем временный массив
-    memcpy(DK, temp, sizeof(temp));
+    std::memcpy(DK, temp, sizeof(temp));
 
     for (i = 0; i < IDEAKEYLEN; i++)
         temp[i] = 0;
