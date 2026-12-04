@@ -5,24 +5,9 @@
 #include <random>
 #include <string>
 
-typedef unsigned char boolean;      /* values are TRUE or FALSE */
 typedef unsigned char byte;         /* values are 0-255 */
-typedef byte *byteptr;               /* a pointer to a byte */
-typedef char *string;                /* pointer to ASCII character string */
-
-
-#ifndef TRUE
-#define FALSE 0
-#define TRUE (!FALSE)
-#endif /* if TRUE not already defined */
-
-#ifndef min /* if min macro not already defined */
-#define min(a,b) ((a)<(b) ? (a) : (b))
-#define max(a,b) ((a)>(b) ? (a) : (b))
-#endif /* if min macro not already defined */
 
 #define IDEAKEYSIZE 16
-#define IDEABLOCKSIZE 8
 
 #define IDEAROUNDS 8
 #define IDEAKEYLEN (6*IDEAROUNDS+4)
@@ -31,37 +16,8 @@ typedef struct {
     word16 ek[IDEAKEYLEN], dk[IDEAKEYLEN];
 } idea_ctx;
 
-/* End includes for IDEA.C */
-
-#ifdef IDEA32 /* Use >16-bit temporaries */
-#define low16(x) ((x) & 0xFFFF)
-typedef unsigned int uint16; /* at LEAST 16 bits, maybe more */
-#else
-#define low16(x) (x) /* this is only applied to uint16's */
+#define low16(x) (x)
 typedef word16 uint16;
-#endif
-
-#ifdef SMALL_CACHE
-
-static uint16
-mul( uint16 a,  uint16 b)
-{
-     word32 p;
-
-    p = (word32)a * b;
-
-    if (p) {
-        b = low16(p);
-        a = p >> 16;
-        return (b - a) + (b < a);
-    } else if (a) {
-        return 1-b;
-    } else {
-        return 1-a;
-    }
-} /* mul */
-
-#endif /* SMALL_CACHE */
 
 static uint16
 mulInv(uint16 x)
@@ -163,21 +119,6 @@ ideaInvertKey(word16 const *EK, word16 DK[IDEAKEYLEN])
         temp[i]=0;
 } /* ideaInvertKey */
 
-#ifdef SMALL_CACHE
-
-#define MUL(x,y) (x = mul(low16(x),y))
-
-#else /* !SMALL_CACHE */
-
-#ifdef AVOID_JUMPS
-
-#define MUL(x,y) \
-    (x = low16(x-1), t16 = low16((y)-1), \
-     t32 = (word32)x*t16 + x + t16 + 1, x = low16(t32), \
-     t16 = t32>>16, x = (x-t16) + (x<t16))
-
-#else /* !AVOID_JUMPS (default) */
-
 #define MUL(x,y) \
     ((t16 = (y)) ? \
         (x=low16(x)) ? \
@@ -189,9 +130,6 @@ ideaInvertKey(word16 const *EK, word16 DK[IDEAKEYLEN])
             (x = 1-t16) \
     : \
         (x = 1-x))
-
-#endif
-#endif
 
 static word16 read16(const byte* data)
 {
@@ -212,10 +150,9 @@ ideaCipher(byte *inbuf, byte *outbuf, word16 *key)
 {
      uint16 x1, x2, x3, x4, s2, s3;
 
-#ifndef SMALL_CACHE
+
      uint16 t16; /* Temporaries needed by MUL macro */
      word32 t32;
-#endif
 
     int r = IDEAROUNDS;
 
@@ -263,37 +200,6 @@ void idea_key(idea_ctx *c, unsigned char *key)
     ideaExpandKey(key, c->ek);
     ideaInvertKey(c->ek, c->dk);
 }
-
-void idea_enc(idea_ctx *c, unsigned char *data, int blocks)
-{
-    int i;
-    unsigned char *d = data;
-
-    for (i=0; i<blocks; i++) {
-        ideaCipher(d, d, c->ek);
-        d += 8;
-    }
-}
-
-void idea_dec(idea_ctx *c, unsigned char *data, int blocks)
-{
-    int i;
-    unsigned char *d = data;
-
-    for (i=0; i<blocks; i++) {
-        ideaCipher(d, d, c->dk);
-        d += 8;
-    }
-}
-
-#include <stdio.h>
-
-#ifndef BLOCKS
-#ifndef KBYTES
-#define KBYTES 1024
-#endif
-#define BLOCKS (64*KBYTES)
-#endif
 
 std::vector<Byte> idea_encrypt(std::vector<Byte> data)
 {
@@ -346,7 +252,7 @@ std::vector<Byte> idea_decrypt(std::vector<Byte> data)
 }
 
 //Все нули
-std::vector<Byte> GenerateBestDataIDEA(int size)
+std::vector<Byte> GenerateWorstDataIDEA(int size)
 {
     if (size < 0 || size % BLOCK_SIZE != 0) {
         throw std::invalid_argument(
@@ -358,7 +264,7 @@ std::vector<Byte> GenerateBestDataIDEA(int size)
 }
 
 // Повторяющийся текст
-std::vector<Byte> GenerateNormalDataIDEA(int size)
+std::vector<Byte> GenerateBestDataIDEA(int size)
 {
     if (size <= 0 || size % BLOCK_SIZE != 0) {
         throw std::invalid_argument(
@@ -379,7 +285,7 @@ std::vector<Byte> GenerateNormalDataIDEA(int size)
 }
 
 //Псевдослучайные данные
-std::vector<Byte> GenerateWorstDataIDEA(int size)
+std::vector<Byte> GenerateNormalDataIDEA(int size)
 {
     if (size <= 0 || size % BLOCK_SIZE != 0) {
         throw std::invalid_argument(
