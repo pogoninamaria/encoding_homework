@@ -8,8 +8,11 @@
 #include "DataSetRegister.h"
 #include "Participants.h"
 #include <regex>
+#include "rc5.h"
 
 using namespace std;
+
+
 
 string ParseName(string& method_name)
 {
@@ -88,7 +91,7 @@ int main()
             auto& data = ds.data;
             //team = "";
             //RUN(Название метода);
-
+            RUN(rc5);
             byteDataSets.pop();
         }
     }

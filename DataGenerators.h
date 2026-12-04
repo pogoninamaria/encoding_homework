@@ -2,12 +2,27 @@
 #include <vector>
 #include "Participants.h"
 
-//Здесь описываем три вида входных данных (средние, лучшие и худшие), реализация будет в ваших cpp.(см. пример)
-//size должен быть кратен 8
+// --- RC5 ---
+std::vector<Byte> GenerateBestDataRC5(int size);
+std::vector<Byte> GenerateNormalDataRC5(int size);
+std::vector<Byte> GenerateWorstDataRC5(int size);
 
-//Пример для Blowfish
-//--------------------Blowfish (Фамилия)---------------------------
-//std::vector<Byte> GenerateBestDataBlowfish(int size);
-//std::vector<Byte> GenerateNormalDataBlowfish(int size);
-//std::vector<Byte> GenerateWorstDataBlowfish(int size);
+inline std::vector<Byte> GenerateBestDataRC5(int size) {
+    return std::vector<Byte>(size, 0); 
+}
 
+inline std::vector<Byte> GenerateNormalDataRC5(int size) {
+    std::vector<Byte> data(size);
+    for (int i = 0; i < size; i++) {
+        data[i] = static_cast<Byte>(i % 256);
+    }
+    return data;
+}
+
+inline std::vector<Byte> GenerateWorstDataRC5(int size) {
+    std::vector<Byte> data(size);
+    for (int i = 0; i < size; i++) {
+        data[i] = (i % 2 == 0) ? 0x00 : 0xFF;
+    }
+    return data;
+}
