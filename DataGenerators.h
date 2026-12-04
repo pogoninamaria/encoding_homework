@@ -16,3 +16,7 @@
 std::vector<Byte> GenerateBestDataIDEA(int size);
 std::vector<Byte> GenerateNormalDataIDEA(int size);
 std::vector<Byte> GenerateWorstDataIDEA(int size);
+//--------------------Blowfish (Nikulshina)---------------------------
+std::vector<Byte> GenerateBestDataBlowfish(int size);
+std::vector<Byte> GenerateNormalDataBlowfish(int size);
+std::vector<Byte> GenerateWorstDataBlowfish(int size);

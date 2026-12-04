@@ -22,3 +22,6 @@ using Participant = std::vector<T>(*)(std::vector<T>);
 
 std::vector<Byte> idea_encrypt(std::vector<Byte> data);
 std::vector<Byte> idea_decrypt(std::vector<Byte> data);
+//--------------------Blowfish (Nikulshina)---------------------------
+std::vector<Byte> blowfish_encrypt(std::vector<Byte> data);
+std::vector<Byte> blowfish_decrypt(std::vector<Byte> data);
