@@ -14,10 +14,9 @@ std::stack<DataSet<Byte>> GenerateByteDataSets()
 {
     return std::stack< DataSet<Byte>>({
 
-        //Пример для Blowfish
-        //{ "Blowfish worst (random, 4 MB)", GenerateWorstDataBlowfish(4 * 1024 * 1024) },
-        //{ "Blowfish normal (text, 1 MB)",  GenerateNormalDataBlowfish(1024 * 1024) },
-        //{ "Blowfish best (zeros, 64 KB)",  GenerateBestDataBlowfish(64 * 1024) },
+        { "RC5 worst (patternl, 1 MB)",  GenerateWorstDataRC5(1024 * 1024) },
+        { "RC5 normal (seq, 256 KB)",  GenerateNormalDataRC5(256 * 1024) },
+        { "RC5 best (zeros, 64 KB)",   GenerateBestDataRC5(64 * 1024) },
 
         { "Blowfish worst (random, 8 MB)", GenerateWorstDataBlowfish(8 * 1024 * 1024) },
         { "Blowfish normal (text, 1 MB)",  GenerateNormalDataBlowfish(1024 * 1024) },

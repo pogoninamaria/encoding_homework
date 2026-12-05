@@ -20,3 +20,8 @@ std::vector<Byte> GenerateWorstDataIDEA(int size);
 std::vector<Byte> GenerateBestDataBlowfish(int size);
 std::vector<Byte> GenerateNormalDataBlowfish(int size);
 std::vector<Byte> GenerateWorstDataBlowfish(int size);
+
+//--------------------RC5 (Kiryukhina)---------------------------
+std::vector<Byte> GenerateBestDataRC5(int size);
+std::vector<Byte> GenerateNormalDataRC5(int size);
+std::vector<Byte> GenerateWorstDataRC5(int size);

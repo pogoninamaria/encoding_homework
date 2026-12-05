@@ -9,8 +9,11 @@
 #include "Participants.h"
 #include "Blowfish.h"
 #include <regex>
+#include "rc5.h"
 
 using namespace std;
+
+
 
 string ParseName(string& method_name)
 {
@@ -88,10 +91,15 @@ int main()
             dataset = ds.description;
             auto& data = ds.data;
             //team = "";
+<<<<<<< HEAD
             RUN(idea);
 
             team = "Nikulshina";
             RUN(blowfish);
+=======
+            //RUN(Название метода);
+            RUN(rc5);
+>>>>>>> vika_rc5
             byteDataSets.pop();
         }
     }

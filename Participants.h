@@ -15,10 +15,10 @@ const Byte KEY[KEY_LEN] = { 0x2B, 0x7E, 0x15, 0x16, 0x28, 0xAE, 0xD2, 0xA6,
 template <typename T>
 using Participant = std::vector<T>(*)(std::vector<T>);
 
-//Пример для Blowfish
-//--------------------Blowfish (Фамилия)---------------------------
-//std::vector<Byte> blowfish_encrypt(std::vector<Byte> data);
-//std::vector<Byte> blowfish_decrypt(std::vector<Byte> data);
+
+// --- RC5 (Kiryukhina) ---
+std::vector<Byte> rc5_encrypt(std::vector<Byte> data);
+std::vector<Byte> rc5_decrypt(std::vector<Byte> data);
 
 std::vector<Byte> idea_encrypt(std::vector<Byte> data);
 std::vector<Byte> idea_decrypt(std::vector<Byte> data);
