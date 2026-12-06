@@ -19,8 +19,8 @@ private:
 public:
     RC5();
     void KeyExpansion(const std::vector<Byte>& key);
-    std::vector<Byte> Encrypt(const std::vector<Byte>& plaintext);
-    std::vector<Byte> Decrypt(const std::vector<Byte>& ciphertext);
+    void Encrypt(const std::vector<Byte>& plaintext, std::vector<Byte>& out_block);
+    void Decrypt(const std::vector<Byte>& ciphertext, std::vector<Byte>& out_block);
 };
 
 std::vector<Byte> rc5_encrypt(std::vector<Byte> data);

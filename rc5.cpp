@@ -42,10 +42,8 @@ void RC5::KeyExpansion(const std::vector<Byte>& key) {
     }
 }
 
-std::vector<Byte> RC5::Encrypt(const std::vector<Byte>& plaintext) {
-    word32 A = 0;
-    word32 B = 0;
-    
+void RC5::Encrypt(const std::vector<Byte>& plaintext, std::vector<Byte>& out_block) {
+    word32 A = 0, B = 0;
     for (int i = 0; i < 4; i++) {
         A |= (static_cast<word32>(plaintext[i]) << (8 * i));
         B |= (static_cast<word32>(plaintext[i + 4]) << (8 * i));
@@ -59,19 +57,14 @@ std::vector<Byte> RC5::Encrypt(const std::vector<Byte>& plaintext) {
         B = rotl(B ^ A, A) + S[2 * i + 1];
     }
 
-    std::vector<Byte> ciphertext(8);
     for (int i = 0; i < 4; i++) {
-        ciphertext[i] = (A >> (8 * i)) & 0xFF;
-        ciphertext[i + 4] = (B >> (8 * i)) & 0xFF;
+        out_block[i] = (A >> (8 * i)) & 0xFF;
+        out_block[i + 4] = (B >> (8 * i)) & 0xFF;
     }
-
-    return ciphertext;
 }
 
-std::vector<Byte> RC5::Decrypt(const std::vector<Byte>& ciphertext) {
-    word32 A = 0;
-    word32 B = 0;
-    
+void RC5::Decrypt(const std::vector<Byte>& ciphertext, std::vector<Byte>& out_block) {
+    word32 A = 0, B = 0;
     for (int i = 0; i < 4; i++) {
         A |= (static_cast<word32>(ciphertext[i]) << (8 * i));
         B |= (static_cast<word32>(ciphertext[i + 4]) << (8 * i));
@@ -85,14 +78,12 @@ std::vector<Byte> RC5::Decrypt(const std::vector<Byte>& ciphertext) {
     B -= S[1];
     A -= S[0];
 
-    std::vector<Byte> plaintext(8);
     for (int i = 0; i < 4; i++) {
-        plaintext[i] = (A >> (8 * i)) & 0xFF;
-        plaintext[i + 4] = (B >> (8 * i)) & 0xFF;
+        out_block[i] = (A >> (8 * i)) & 0xFF;
+        out_block[i + 4] = (B >> (8 * i)) & 0xFF;
     }
-
-    return plaintext;
 }
+
 
 static RC5& get_rc5_instance() {
     static RC5 instance;
@@ -108,31 +99,38 @@ static RC5& get_rc5_instance() {
 
 std::vector<Byte> rc5_encrypt(std::vector<Byte> data) {
     RC5& rc5 = get_rc5_instance();
-    std::vector<Byte> result;
+    
+    std::vector<Byte> result(data.size());
+    std::vector<Byte> block(8); 
+    std::vector<Byte> enc_block(8);
 
-    for (size_t i = 0; i < data.size(); i += BLOCK_SIZE) {
-        if (i + BLOCK_SIZE <= data.size()) {
-            std::vector<Byte> block(data.begin() + i, data.begin() + i + BLOCK_SIZE);
-            std::vector<Byte> encrypted_block = rc5.Encrypt(block);
-            result.insert(result.end(), encrypted_block.begin(), encrypted_block.end());
-        }
+
+    for (size_t i = 0; i + BLOCK_SIZE <= data.size(); i += BLOCK_SIZE) {
+        for (int j = 0; j < 8; j++) block[j] = data[i + j];
+        rc5.Encrypt(block, enc_block);
+        for (int j = 0; j < 8; j++) result[i + j] = enc_block[j];
     }
     return result;
 }
 
 std::vector<Byte> rc5_decrypt(std::vector<Byte> data) {
     RC5& rc5 = get_rc5_instance();
-    std::vector<Byte> result;
+    
+    std::vector<Byte> result(data.size());
 
-    for (size_t i = 0; i < data.size(); i += BLOCK_SIZE) {
-        if (i + BLOCK_SIZE <= data.size()) {
-            std::vector<Byte> block(data.begin() + i, data.begin() + i + BLOCK_SIZE);
-            std::vector<Byte> decrypted_block = rc5.Decrypt(block);
-            result.insert(result.end(), decrypted_block.begin(), decrypted_block.end());
-        }
+    std::vector<Byte> block(8); 
+    std::vector<Byte> dec_block(8);
+
+    for (size_t i = 0; i + BLOCK_SIZE <= data.size(); i += BLOCK_SIZE) {
+        for (int j = 0; j < 8; j++) block[j] = data[i + j];
+        
+        rc5.Decrypt(block, dec_block);
+        
+        for (int j = 0; j < 8; j++) result[i + j] = dec_block[j];
     }
     return result;
 }
+
 
 std::vector<Byte> GenerateBestDataRC5(int size) {
     return std::vector<Byte>(size, 0); 
