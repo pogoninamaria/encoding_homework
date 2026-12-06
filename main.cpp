@@ -2,6 +2,7 @@
 #include <chrono>
 #include <algorithm>
 #include <string>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <fstream>
@@ -12,8 +13,6 @@
 #include "rc5.h"
 
 using namespace std;
-
-
 
 string ParseName(string& method_name)
 {
@@ -56,11 +55,12 @@ void Run(string method_name, Participant<T> encrypt, Participant<T> decrypt, vec
     auto time = chrono::duration_cast<chrono::microseconds>(stop - start).count();
 
     ostringstream oss{};
-    oss << "\"" << dataset << "\"\t"
-        << data.size() << "\t"
-        << team << "\t"
-        << ParseName(method_name) << "\t"
-        << "encrypt\t"
+    oss << left
+        << setw(35) << ("\"" + dataset + "\"")
+        << setw(10) << data.size()
+        << setw(15) << team
+        << setw(12) << ParseName(method_name)
+        << setw(12) << "encrypt"
         << ((data.size() == res.size() && res != data) ? to_string(time) : "-1");
     logs.push_back(oss.str());
 
@@ -70,11 +70,12 @@ void Run(string method_name, Participant<T> encrypt, Participant<T> decrypt, vec
     time = chrono::duration_cast<chrono::microseconds>(stop - start).count();
 
     ostringstream oss2{};
-    oss2 << "\"" << dataset << "\"\t"
-        << data.size() << "\t"
-        << team << "\t"
-        << ParseName(method_name) << "\t"
-        << "decrypt\t"
+    oss2 << left
+        << setw(35) << ("\"" + dataset + "\"")
+        << setw(10) << data.size()
+        << setw(15) << team
+        << setw(12) << ParseName(method_name)
+        << setw(12) << "decrypt"
         << ((res2 == data) ? to_string(time) : "-1");
     logs.push_back(oss2.str());
 }
@@ -90,16 +91,16 @@ int main()
             auto& ds = byteDataSets.top();
             dataset = ds.description;
             auto& data = ds.data;
-            //team = "";
-<<<<<<< HEAD
+
+            team = "Popova";
             RUN(idea);
 
             team = "Nikulshina";
             RUN(blowfish);
-=======
-            //RUN(Название метода);
+
+            team = "Kiryukhina";
             RUN(rc5);
->>>>>>> vika_rc5
+
             byteDataSets.pop();
         }
     }
