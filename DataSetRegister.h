@@ -18,10 +18,6 @@ std::stack<DataSet<Byte>> GenerateByteDataSets()
         { "RC5 normal (seq, 256 KB)",  GenerateNormalDataRC5(256 * 1024) },
         { "RC5 best (zeros, 64 KB)",   GenerateBestDataRC5(64 * 1024) },
 
-        { "Blowfish worst (random, 8 MB)", GenerateWorstDataBlowfish(8 * 1024 * 1024) },
-        { "Blowfish normal (text, 1 MB)",  GenerateNormalDataBlowfish(1024 * 1024) },
-        { "Blowfish best (zeros, 1 KB)",  GenerateBestDataBlowfish(1 * 1024) },
-
         // Stack processes these entries in reverse order: best, normal, worst.
         { "IDEA worst (zeros), 4 MiB",
             GenerateWorstDataIDEA(4 * 1024 * 1024) },
