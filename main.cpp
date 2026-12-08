@@ -35,17 +35,6 @@ string ParseName(string& method_name)
 static string team = "";
 static string dataset = "";
 static vector<string> logs;
-static void Log(const string& method_name, const string& operation, size_t size, long long time, bool ok)
-{
-    string name = method_name + "_" + operation;
-    ostringstream oss{};
-    oss << "\"" << dataset << "\"\t"
-        << size << "\t"
-        << team << "\t"
-        << ParseName(name) << "\t"
-        << (ok ? to_string(time) : "-1");
-    logs.push_back(oss.str());
-}
 
 template <typename T>
 void Run(string method_name, Participant<T> encrypt, Participant<T> decrypt, vector<T> data)
