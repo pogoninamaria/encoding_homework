@@ -352,10 +352,6 @@ void Blowfish::decrypt_block(uint32_t& L, uint32_t& R) {
 }
 
 std::vector<Byte> Blowfish::encrypt(const std::vector<Byte>& data) {
-    if (data.size() % BLOCK_SIZE != 0) {
-        throw std::invalid_argument("Blowfish: размер данных должен быть кратен 8 байтам");
-    }
-
     std::vector<Byte> result = data;
     for (size_t i = 0; i < result.size(); i += BLOCK_SIZE) {
         uint32_t L = (static_cast<uint32_t>(result[i]) << 24) |
@@ -383,10 +379,6 @@ std::vector<Byte> Blowfish::encrypt(const std::vector<Byte>& data) {
 }
 
 std::vector<Byte> Blowfish::decrypt(const std::vector<Byte>& data) {
-    if (data.size() % BLOCK_SIZE != 0) {
-        throw std::invalid_argument("Blowfish: размер данных должен быть кратен 8 байтам");
-    }
-
     std::vector<Byte> result = data;
     for (size_t i = 0; i < result.size(); i += BLOCK_SIZE) {
         uint32_t L = (static_cast<uint32_t>(result[i]) << 24) |
