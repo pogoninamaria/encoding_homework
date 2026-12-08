@@ -46,22 +46,29 @@ static void Log(const string& method_name, const string& operation, size_t size,
         << (ok ? to_string(time) : "-1");
     logs.push_back(oss.str());
 }
+
 template <typename T>
 void Run(string method_name, Participant<T> encrypt, Participant<T> decrypt, vector<T> data)
 {
+    vector<T> padded_data = data;
+    int padding_size = 8 - (padded_data.size() % 8);
+    for (int i = 0; i < padding_size; ++i) {
+        padded_data.push_back(static_cast<T>(padding_size));
+    }
+
     auto start = chrono::system_clock::now();
-    vector<T> res = encrypt(data);
+    vector<T> res = encrypt(padded_data);
     auto stop = chrono::system_clock::now();
     auto time = chrono::duration_cast<chrono::microseconds>(stop - start).count();
 
-    ostringstream oss{};
+    ostringstream oss;
     oss << left
         << setw(35) << ("\"" + dataset + "\"")
         << setw(10) << data.size()
         << setw(15) << team
         << setw(12) << ParseName(method_name)
         << setw(12) << "encrypt"
-        << ((data.size() == res.size() && res != data) ? to_string(time) : "-1");
+        << ((padded_data.size() == res.size() && res != padded_data) ? to_string(time) : "-1");
     logs.push_back(oss.str());
 
     start = chrono::system_clock::now();
@@ -69,15 +76,16 @@ void Run(string method_name, Participant<T> encrypt, Participant<T> decrypt, vec
     stop = chrono::system_clock::now();
     time = chrono::duration_cast<chrono::microseconds>(stop - start).count();
 
-    ostringstream oss2{};
+    ostringstream oss2;
     oss2 << left
         << setw(35) << ("\"" + dataset + "\"")
         << setw(10) << data.size()
         << setw(15) << team
         << setw(12) << ParseName(method_name)
         << setw(12) << "decrypt"
-        << ((res2 == data) ? to_string(time) : "-1");
+        << ((res2 == padded_data) ? to_string(time) : "-1");
     logs.push_back(oss2.str());
+    
 }
 
 int main()
