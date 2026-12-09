@@ -2,7 +2,7 @@
 #include <vector>
 #include <cstdint>
 
-typedef unsigned char  Byte;
+using Byte = unsigned char;
 using word16 = std::uint16_t;
 using word32 = std::uint32_t;
 
